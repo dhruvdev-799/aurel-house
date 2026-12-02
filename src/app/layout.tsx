@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { brand } from "@/config/brand";
 import { fontVariables } from "@/lib/fonts";
+import { env } from "@/lib/env";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { CustomCursor } from "@/components/interactive/custom-cursor";
@@ -14,6 +15,9 @@ export const metadata: Metadata = {
   },
   description: brand.description,
   applicationName: brand.name,
+  alternates: { canonical: "/" },
+  // No indexing until launch (NEXT_PUBLIC_SITE_INDEXABLE=1).
+  robots: env.indexable ? undefined : { index: false, follow: false },
   openGraph: {
     type: "website",
     siteName: brand.name,

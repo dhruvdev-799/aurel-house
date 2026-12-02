@@ -11,9 +11,9 @@ import { Photo } from "@/components/media/photo";
 const previews: Record<string, ImageKey> = {
   "/#repertoire": "tieredCelebrationCake",
   "/#occasions": "dessertTable",
-  "/#story": "handsKneading",
+  "/#about": "handsKneading",
   "/#gallery": "milleFeuille",
-  "/#quote": "chocolateDark",
+  "/#quote": "platedDessertDark",
 };
 
 const ease = [0.76, 0, 0.24, 1] as const;

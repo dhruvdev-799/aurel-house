@@ -176,53 +176,574 @@
   }
 }
 
-/* ---------- Hero entrance (CSS only: runs on first paint, never waits for JS) ----------
- * The hero is fully rendered in the HTML. These short animations start the
- * moment the page paints: the photograph settles, the headline lines lift in
- * and a persimmon rule draws. Total under one second; nothing is hidden for
- * longer than ~0.3s and reduced motion skips it entirely.
+/* ---------- Hero opening + entrance (pure CSS) ----------
+ * Plays from first paint, independent of hydration, fonts or GSAP:
+ *   0.15s  the persimmon line draws across the centre
+ *   0.75s  the opening photograph opens outward from the line
+ *   2.05s  the opening lifts away; the composition assembles
+ * `.intro-played` (set after the first play) skips it on in-app returns.
+ * Reduced motion: no opening, everything static and visible.
  */
+.hero-opening {
+  display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .hero-media {
-    animation: hero-settle 1.6s var(--aurel-ease-out) both;
+  [data-hero] {
+    --intro: 2.15s;
   }
-  .hero-line > span {
-    animation: hero-lift 0.9s var(--aurel-ease-out) both;
+  .intro-played [data-hero] {
+    --intro: 0.05s;
   }
-  .hero-line:nth-child(2) > span {
-    animation-delay: 0.07s;
+
+  .hero-opening {
+    display: block;
+    pointer-events: none;
+    animation: opening-lift 0.95s var(--aurel-ease-in-out) 2.05s forwards;
   }
-  .hero-line:nth-child(3) > span {
-    animation-delay: 0.14s;
+  .intro-played .hero-opening {
+    display: none;
   }
-  .hero-rule {
-    animation: hero-rule 0.9s 0.25s var(--aurel-ease-out) both;
+  .hero-opening-line {
+    transform: scaleX(0);
+    animation:
+      line-draw 0.65s var(--aurel-ease-in-out) 0.15s forwards,
+      line-fade 0.35s ease 1.05s forwards;
   }
-  .hero-after {
-    animation: hero-fade 0.7s 0.3s var(--aurel-ease-out) both;
+  .hero-opening-image {
+    clip-path: inset(50% 0 50% 0);
+    animation: image-open 1.15s var(--aurel-ease-in-out) 0.75s forwards;
+  }
+  .hero-opening-image img {
+    transform: scale(1.18);
+    animation: image-settle 2.6s var(--aurel-ease-out) 0.75s forwards;
+  }
+
+  /* Composition entrance, timed to the lift */
+  [data-hero] [data-rise] > span {
+    animation: hero-rise 1.25s var(--aurel-ease-out) both;
+    animation-delay: calc(var(--intro) + 0.12s);
+  }
+  [data-hero] [data-rise]:nth-of-type(2) > span {
+    animation-delay: calc(var(--intro) + 0.22s);
+  }
+  [data-hero] [data-rise]:nth-of-type(3) > span {
+    animation-delay: calc(var(--intro) + 0.32s);
+  }
+  .hero-in {
+    animation: hero-fade 1s var(--aurel-ease-out) both;
+    animation-delay: calc(var(--intro) + var(--d, 0ms));
   }
 }
-@keyframes hero-settle {
-  from {
-    transform: scale(1.06);
+
+@keyframes line-draw {
+  to {
+    transform: scaleX(1);
   }
 }
-@keyframes hero-lift {
-  from {
-    transform: translateY(40%);
+@keyframes line-fade {
+  to {
     opacity: 0;
   }
 }
-@keyframes hero-rule {
+@keyframes image-open {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes image-settle {
+  to {
+    transform: scale(1.04);
+  }
+}
+@keyframes opening-lift {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
+}
+@keyframes hero-rise {
   from {
-    transform: scaleX(0);
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
   }
 }
 @keyframes hero-fade {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
-/* Reveal-once targets start visible; JS only animates them in when motion is allowed. */
+/* ---------- Hero scroll sequence: desktop-only parts ----------
+ * The depth layer, the cake, the cloche line, the later chapters and their
+ * progress exist only when the desktop scroll story will run; until GSAP
+ * takes over they wait hidden, so frame 1 is always the complete hero.
+ * The cloche box is sized here and measured by GSAP.
+ */
+.hero-depth,
+.hero-result,
+.hero-arch,
+.hero-alt,
+.hero-progress {
+  display: none;
+}
+/* The cloche box: shared by the line (.hero-arch) and the cake inside it. */
+.hero-arch-box {
+  --arch-w: min(30vw, 52svh);
+  --arch-out: 14px;
+  top: 13svh;
+  left: calc(50% - var(--arch-w) / 2);
+  width: var(--arch-w);
+  height: 77svh;
+}
+.hero-arch-line {
+  inset: calc(var(--arch-out) * -1);
+  border: 1px solid var(--aurel-persimmon);
+  border-radius: calc(var(--arch-w) / 2 + var(--arch-out))
+    calc(var(--arch-w) / 2 + var(--arch-out)) 2rem 2rem;
+}
+/* Fine, static grain over the softened room: tonal texture, not decoration. */
+.hero-grain {
+  opacity: 0.18;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.9 0 0 0 0 0.85 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .js .hero-depth,
+  .js .hero-arch {
+    display: block;
+  }
+  .js .hero-depth {
+    opacity: 0;
+  }
+  .js .hero-result,
+  .js .hero-arch-line {
+    display: block;
+    clip-path: inset(100% 0 0 0);
+  }
+  .js .hero-alt {
+    display: block;
+    opacity: 0;
+    visibility: hidden;
+  }
+  .js .hero-progress {
+    display: grid;
+  }
+}
+
+/* ---------- Enquiry form ----------
+ * One field language on porcelain: a visible label above, a calm white
+ * well with a hairline edge, a darker edge on hover, and an ink edge with a
+ * soft persimmon halo on focus. Chips and occasion tiles share the radius
+ * and the ink "selected" state. Stages fade their items in (CSS restarts the
+ * animation each time a stage is shown); nothing waits for it.
+ */
+.field {
+  position: relative;
+  border-radius: 0.875rem;
+  background: #fffdfa;
+  box-shadow:
+    inset 0 0 0 1px rgb(23 17 14 / 0.16),
+    0 1px 2px rgb(23 17 14 / 0.04);
+  transition:
+    box-shadow 0.25s var(--aurel-ease-out),
+    background-color 0.25s var(--aurel-ease-out);
+}
+.field:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(23 17 14 / 0.34),
+    0 1px 2px rgb(23 17 14 / 0.05);
+}
+.field:focus-within {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px var(--aurel-ink),
+    0 0 0 4px rgb(228 87 46 / 0.16);
+}
+.field.is-invalid {
+  box-shadow:
+    inset 0 0 0 1.5px var(--aurel-persimmon-deep),
+    0 0 0 4px rgb(185 58 23 / 0.1);
+}
+.field-input {
+  display: block;
+  width: 100%;
+  min-height: 3.25rem;
+  border: 0;
+  border-radius: inherit;
+  background-color: transparent;
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--aurel-ink);
+  outline: none;
+}
+.field-input::placeholder {
+  color: rgb(94 86 80 / 0.62);
+}
+textarea.field-input {
+  min-height: 6.5rem;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  min-height: 2.75rem;
+  cursor: pointer;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: #fffdfa;
+  padding: 0 1.05rem;
+  font-size: var(--aurel-text-sm);
+  font-weight: 600;
+  color: var(--aurel-ink);
+  box-shadow: inset 0 0 0 1px rgb(23 17 14 / 0.18);
+  transition:
+    background-color 0.25s var(--aurel-ease-out),
+    color 0.25s var(--aurel-ease-out),
+    box-shadow 0.25s var(--aurel-ease-out),
+    transform 0.15s var(--aurel-ease-out);
+}
+.chip:hover {
+  box-shadow: inset 0 0 0 1px var(--aurel-ink);
+}
+.chip:active {
+  transform: scale(0.97);
+}
+.chip:has(:checked) {
+  background: var(--aurel-ink);
+  color: var(--aurel-cream);
+  box-shadow: inset 0 0 0 1px var(--aurel-ink);
+}
+.chip:has(:focus-visible),
+.kind-tile:has(:focus-visible) {
+  outline: 2px solid var(--aurel-persimmon-deep);
+  outline-offset: 2px;
+}
+.chip-tick {
+  width: 0;
+  height: 0.75rem;
+  margin-right: -0.5rem;
+  opacity: 0;
+  transition:
+    width 0.25s var(--aurel-ease-out),
+    margin 0.25s var(--aurel-ease-out),
+    opacity 0.2s;
+}
+.chip:has(:checked) .chip-tick {
+  width: 0.75rem;
+  margin-right: 0;
+  opacity: 1;
+}
+
+.kind-tile {
+  position: relative;
+  display: flex;
+  min-height: 4.75rem;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-radius: 1rem;
+  background: #fffdfa;
+  padding: 1rem 1.15rem;
+  color: var(--aurel-ink);
+  box-shadow: inset 0 0 0 1px rgb(23 17 14 / 0.14);
+  transition:
+    background-color 0.3s var(--aurel-ease-out),
+    color 0.3s var(--aurel-ease-out),
+    box-shadow 0.3s var(--aurel-ease-out),
+    transform 0.3s var(--aurel-ease-out);
+}
+.kind-tile:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 0 1px rgb(23 17 14 / 0.4),
+    0 14px 28px -20px rgb(23 17 14 / 0.45);
+}
+.kind-tile .kind-hint {
+  color: var(--aurel-ink-soft);
+  transition: color 0.3s;
+}
+.kind-tile.is-selected {
+  background: var(--aurel-ink);
+  color: var(--aurel-cream);
+  box-shadow: 0 18px 36px -22px rgb(23 17 14 / 0.7);
+}
+.kind-tile.is-selected .kind-hint {
+  color: var(--aurel-ash);
+}
+.kind-mark {
+  display: flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: transparent;
+  box-shadow: inset 0 0 0 1px rgb(23 17 14 / 0.2);
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+.kind-tile.is-selected .kind-mark {
+  background: var(--aurel-persimmon);
+  color: var(--aurel-stage);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stage .stage-item {
+    animation: stage-in 0.45s var(--aurel-ease-out) both;
+  }
+  .stage .stage-item:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .stage .stage-item:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .stage .stage-item:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .stage .stage-item:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .stage .stage-item:nth-child(n + 6) {
+    animation-delay: 200ms;
+  }
+}
+@keyframes stage-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Testimonials ----------
+ * Section: an espresso stage with low, warm light and fine grain; persimmon
+ * is only an accent.
+ * Cards: one size per breakpoint, whatever the content. Four grid rows —
+ * image band, identity, review (fills, quote clamped to five lines),
+ * footer — so every header, quote and footer lines up across the row.
+ * Hover lifts a card 4px and eases the photograph in; nothing else moves.
+ * Track: GSAP drives a right-to-left marquee at every width when motion is
+ * allowed; reduced motion gets a swipeable row with snap points instead.
+ */
+.t-section {
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse 55% 45% at 12% 0%, rgb(228 87 46 / 0.13), transparent 70%),
+    radial-gradient(
+      ellipse 45% 60% at 100% 100%,
+      rgb(240 180 76 / 0.07),
+      transparent 70%
+    ),
+    linear-gradient(180deg, #1b1512 0%, var(--aurel-stage) 100%);
+}
+.t-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.12;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.95 0 0 0 0 0.9 0 0 0 0 0.85 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.t-card {
+  --band: 8.5rem;
+  display: grid;
+  grid-template-rows: var(--band) auto minmax(0, 1fr) auto;
+  /* A fixed column: long names or details truncate instead of widening it. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  width: min(84vw, 20rem);
+  height: 30rem;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  padding: 0.75rem 0.75rem 1.25rem;
+  background: var(--aurel-porcelain);
+  color: var(--aurel-ink);
+  box-shadow: 0 24px 50px -36px rgb(0 0 0 / 0.8);
+  transition:
+    transform 0.5s var(--aurel-ease-out),
+    box-shadow 0.5s var(--aurel-ease-out);
+}
+.t-card > :not(.t-band) {
+  margin-inline: 0.75rem;
+}
+.t-quote {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+.t-zoom {
+  transition: transform 1s var(--aurel-ease-out);
+}
+@media (min-width: 640px) {
+  .t-card {
+    --band: 9rem;
+    width: 21.5rem;
+    height: 31rem;
+  }
+}
+@media (min-width: 1024px) {
+  .t-card {
+    --band: 10rem;
+    width: 23.5rem;
+    height: 32rem;
+    padding-bottom: 1.5rem;
+  }
+  .t-card > :not(.t-band) {
+    margin-inline: 1rem;
+  }
+}
+@media (hover: hover) {
+  .t-card:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 1px rgb(228 87 46 / 0.45),
+      0 34px 60px -34px rgb(0 0 0 / 0.85);
+  }
+  .t-card:hover .t-zoom {
+    transform: scale(1.05);
+  }
+}
+
+.t-viewport {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--aurel-gutter);
+  scrollbar-width: none;
+  padding: 0.5rem var(--aurel-gutter) 1.25rem;
+}
+.t-viewport::-webkit-scrollbar {
+  display: none;
+}
+.t-slide {
+  margin-right: 1rem;
+  scroll-snap-align: start;
+}
+.t-dup {
+  display: none;
+}
+.t-manual {
+  display: flex;
+}
+@media (min-width: 1024px) {
+  .t-slide {
+    margin-right: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .t-viewport {
+    overflow: hidden;
+    padding-inline: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+  .t-viewport:active {
+    cursor: grabbing;
+  }
+  .t-dup {
+    display: block;
+  }
+  .t-manual {
+    display: none;
+  }
+  [data-track] {
+    will-change: transform;
+  }
+}
+
+/* ---------- Image cycle (Every occasion) ----------
+ * The incoming layer always lands over the outgoing one (`is-prev` stays
+ * opaque underneath), so a change never dips to the background.
+ */
+.cycle-layer {
+  opacity: 0;
+  z-index: 0;
+}
+.cycle-layer.is-prev {
+  opacity: 1;
+  z-index: 1;
+}
+.cycle-layer.is-active {
+  opacity: 1;
+  z-index: 2;
+}
+.cycle-wipe {
+  opacity: 1;
+  clip-path: inset(0 0 0 100%);
+}
+.cycle-wipe.is-active,
+.cycle-wipe.is-prev {
+  clip-path: inset(0 0 0 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cycle-fade {
+    transition: opacity 1.6s var(--aurel-ease-in-out);
+  }
+  .cycle-wipe {
+    transition: clip-path 1.4s var(--aurel-ease-in-out);
+  }
+  /* A slow settle on the image on show; the outgoing one keeps its frame. */
+  .cycle-layer img {
+    transform: scale(1.07);
+    transition: transform 7s var(--aurel-ease-out);
+  }
+  .cycle-layer.is-active img,
+  .cycle-layer.is-prev img {
+    transform: scale(1);
+  }
+  .cycle-layer:first-child.is-active img {
+    transition-duration: 0s;
+  }
+}
+
+/* ---------- Continuous columns (From the pass) ----------
+ * Always moving (no pause control); still under reduced motion. Each list
+ * holds its frames twice and travels exactly half its height: seamless.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .loop-up,
+  .loop-down {
+    animation: loop-up var(--loop, 60s) linear var(--start, 0s) infinite;
+    will-change: transform;
+  }
+  .loop-down {
+    animation-name: loop-down;
+  }
+}
+@keyframes loop-up {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-50%);
+  }
+}
+@keyframes loop-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

@@ -67,15 +67,16 @@ export function SiteHeader() {
       >
         <div
           className={cn(
-            "mx-auto grid grid-cols-[1fr_auto] items-center gap-6 rounded-full transition-[max-width,background-color,padding,box-shadow] duration-700 ease-aurel lg:grid-cols-[1fr_auto_1fr]",
+            "mx-auto flex items-center justify-between gap-6 rounded-full transition-[max-width,background-color,padding,box-shadow] duration-700 ease-aurel",
             compact
               ? "max-w-5xl bg-stage/80 py-2 pr-2 pl-5 shadow-[inset_0_0_0_1px_var(--aurel-line-dark)] backdrop-blur-md"
-              : "max-w-(--aurel-max-width) bg-transparent px-2 py-3 sm:px-5",
+              : // Open bar over the hero: a soft shadow keeps type legible on any photograph.
+                "max-w-(--aurel-max-width) bg-transparent px-2 py-3 [text-shadow:0_1px_14px_rgb(18_14_12/0.55)] sm:px-5",
           )}
         >
           <Link
             href="/"
-            className="relative z-10 flex items-center gap-2 justify-self-start font-display text-[1.375rem] leading-none font-extrabold tracking-[-0.01em] whitespace-nowrap uppercase [font-stretch:75%] sm:text-[1.625rem]"
+            className="relative z-10 flex items-center gap-2 font-display text-xl leading-none font-extrabold tracking-[-0.01em] uppercase [font-stretch:75%] sm:text-2xl"
             aria-label={`${brand.name}, home`}
             onClick={() => open && setOpen(false)}
           >
@@ -99,7 +100,7 @@ export function SiteHeader() {
             </ul>
           </nav>
 
-          <div className="relative z-10 flex items-center gap-2 justify-self-end">
+          <div className="relative z-10 flex items-center gap-2">
             <Magnetic className="hidden sm:inline-flex">
               <Link
                 href={brand.enquiry.href}
@@ -111,7 +112,12 @@ export function SiteHeader() {
             <button
               ref={toggleRef}
               type="button"
-              className="flex min-h-11 items-center gap-3 rounded-full px-4 text-xs font-semibold tracking-[0.12em] uppercase shadow-[inset_0_0_0_1px_var(--aurel-line-dark)] transition-colors hover:bg-cream hover:text-stage"
+              className={cn(
+                "flex min-h-11 items-center gap-3 rounded-full px-4 text-xs font-semibold tracking-[0.12em] uppercase transition-colors duration-500 hover:bg-cream hover:text-stage hover:[text-shadow:none]",
+                compact
+                  ? "shadow-[inset_0_0_0_1px_var(--aurel-line-dark)]"
+                  : "bg-stage/35 shadow-[inset_0_0_0_1px_rgb(243_238_230/0.38)] backdrop-blur-sm",
+              )}
               aria-expanded={open}
               aria-controls="programme"
               onClick={() => setOpen((value) => !value)}

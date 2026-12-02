@@ -33,12 +33,6 @@ export const brand = {
   contact: {
     email: "" as string, // TODO(brand)
     phone: "" as string, // TODO(brand)
-    /**
-     * WhatsApp business number, international format, digits only. Read from
-     * NEXT_PUBLIC_WHATSAPP_NUMBER (see .env.example); the WhatsApp option
-     * stays hidden until it is set. Never use a placeholder number.
-     */
-    whatsapp: (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "") as string,
     /** Service area or town, e.g. "London & the South East". */
     area: "" as string, // TODO(brand)
   },
@@ -55,7 +49,7 @@ export const brand = {
   navigation: [
     { label: "Creations", href: "/#repertoire" },
     { label: "Events", href: "/#occasions" },
-    { label: "Our Story", href: "/#story" },
+    { label: "Our Story", href: "/#about" },
     { label: "Gallery", href: "/#gallery" },
     { label: "Contact", href: "/#quote" },
   ] satisfies NavItem[],

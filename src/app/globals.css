@@ -18,9 +18,7 @@
   --color-line-dark: var(--aurel-line-dark);
   --color-line-light: var(--aurel-line-light);
 
-  --font-display:
-    var(--font-display), "Helvetica Neue", "Bahnschrift", "Arial Narrow",
-    "Roboto Condensed", sans-serif;
+  --font-display: var(--font-display), "Arial Narrow", system-ui, sans-serif;
   --font-accent: var(--font-accent), Georgia, serif;
   --font-sans: var(--font-sans), system-ui, sans-serif;
 

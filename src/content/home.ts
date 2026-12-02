@@ -2,515 +2,506 @@
  * Homepage copy and content data. Components render this; edit wording here.
  *
  * Rules:
- *  - Never invent the chef's name, awards, clients, reviews or history.
- *  - Catalogue entries are the client's own category list. Their details are
- *    SAMPLE content until the real catalogue arrives (`catalogue.status`),
- *    and the site labels them as such.
+ *  - Never invent the chef's name, awards, clients, reviews, prices or history.
+ *  - The only approved figure is the chef's 30+ years of experience. Any other
+ *    figure goes in `stats` with `verified: false` until the client confirms it.
+ *  - Ingredient highlights and allergen lists are shown ONLY when supplied by
+ *    the client (`highlights`, `allergens` on each act). They are empty now.
  *  - No recipes, methods or quantities.
+ *  - Lines marked CONFIRM describe how the business works; check before launch.
  */
 
 import { brand } from "@/config/brand";
-import type { ImageKey } from "@/content/images";
-import type { VideoKey } from "@/content/media";
+import type { ImageKey, VideoKey } from "@/content/images";
+import type { EnquiryKind } from "@/lib/enquiry";
 
-/** Typed image reference: a typo in a key fails the build. */
+/** Typed media references: a typo in a key fails the build. */
 const img = (key: ImageKey): ImageKey => key;
+const vid = (key: VideoKey): VideoKey => key;
 
 /** A display line; `accent` segments are set in the italic serif. */
 export type Line = ReadonlyArray<{ text: string; accent?: boolean }>;
 
-/** What a product sheet or pathway hands to the enquiry form. */
-export type EnquiryIntent =
-  | { path: "order"; category?: string; product?: string }
-  | { path: "event"; eventType?: string };
+/** What a button asks the enquiry form to pre-select. */
+export type EnquiryIntent = {
+  kind: EnquiryKind;
+  category?: string;
+  eventType?: string;
+  note?: string;
+};
+
+const years = brand.yearsExperience;
 
 /* ------------------------------------------------------------------ */
+/* Hero                                                                 */
 
 export const hero = {
-  // Three fixed lines (never re-wrap while the web font loads → no layout shift).
+  /** Opening photograph and the hero canvas: one image, so the reveal lands on it. */
+  opening: img("chocolateDark"),
+  canvas: img("chocolateDark"),
+  /** What the piping becomes: wiped in inside the cloche on scroll. */
+  result: img("tieredCelebrationCake"),
+  kicker: `Chef-led · ${years}+ years of baking and cooking`,
+  /** Supporting line, top right on desktop. Services only; no claims. */
+  range: "Cakes · Patisserie · Bakery · Savoury catering",
   title: [
-    [{ text: "Cakes, pastry" }],
-    [{ text: "& cuisine" }],
-    [{ text: "for the occasion", accent: true }],
-  ] as Line[],
-  lede: `Celebration cakes, patisserie and event catering from a chef with ${brand.yearsExperience}+ years at the bench.`,
+    [{ text: "Bespoke cakes" }],
+    [{ text: "& catering," }],
+    [{ text: "made by hand", accent: true }],
+  ] satisfies Line[],
+  /**
+   * Three short chapters that follow the desktop scroll story: the chef,
+   * the hand at work, the finished piece and what it is made for. On mobile
+   * and under reduced motion only the first is shown.
+   */
+  chapters: [
+    `Every cake, pastry and plate is made to order by a chef with more than ${years} years' experience.`,
+    "Piped, finished and assembled by hand, to your brief and your numbers.",
+    "Celebration cakes, patisserie, bakery and savoury food for weddings, private celebrations and corporate events.",
+  ],
   primary: { label: "Request a quotation", href: "#quote" },
   secondary: { label: "Explore the repertoire", href: "#repertoire" },
-  image: img("chocolateDark"),
-  /** Client footage slot: set to a VideoKey once real footage is supplied. */
-  video: null as VideoKey | null,
 };
 
 /* ------------------------------------------------------------------ */
+/* Overture — the business in one sentence, then its range              */
 
-export type IntroToken = { text: string } | { image: ImageKey };
+export type OvertureToken = { text: string } | { image: ImageKey };
 
-export const intro = {
-  id: "story",
+export const overture = {
+  id: "overture",
   sentence: [
-    { text: "Thirty years of baking" },
+    { text: "Thirty years of" },
     { image: img("handsKneading") },
-    { text: "pastry" },
+    { text: "baking, pastry" },
     { image: img("berryTartlets") },
-    { text: "and cooking, now in one kitchen" },
+    { text: "and cooking, brought into one kitchen" },
     { image: img("dimSum") },
-    { text: "for your occasion." },
-  ] as IntroToken[],
-  facts: [
-    { value: `${brand.yearsExperience}+`, label: "Years of baking and cooking" },
-    { value: "4", label: "Collections: cakes, patisserie, bakery, cuisine" },
-    { value: "1", label: "Kitchen for the cake, the desserts and the food" },
+    { text: "for the celebrations and gatherings that deserve more than catering." },
+  ] as OvertureToken[],
+  range: [
+    { name: "Cakes", image: img("tieredCelebrationCake"), act: "cakes" },
+    { name: "Patisserie", image: img("milleFeuille"), act: "patisserie" },
+    { name: "Bakery & desserts", image: img("scoredSourdough"), act: "bakery-desserts" },
+    { name: "Savoury creations", image: img("canapeSelection"), act: "savoury" },
+    { name: "Bespoke experiences", image: img("dessertTable"), act: "bespoke" },
   ],
 };
 
 /* ------------------------------------------------------------------ */
+/* About the chef + statistics                                         */
 
-export type CatalogueItem = {
-  id: string;
-  name: string;
-  /** One line shown in the list. */
-  summary: string;
-  description: string;
-  image: ImageKey;
-  /** SAMPLE — typical ingredients to confirm with the client. */
-  ingredients: string[];
-  /** SAMPLE — sizes or portions wording to confirm. */
-  sizes: string;
-  variations: string[];
+export type Stat = {
+  /** Target number for the count-up. */
+  value: number;
+  suffix?: string;
+  label: string;
+  /** Only verified statistics are ever rendered. */
+  verified: boolean;
 };
 
-export type CatalogueCategory = {
+/**
+ * Statistics. Add real, client-confirmed figures here and set `verified: true`.
+ * Unverified entries are never shown — they are listed only as reminders.
+ */
+export const stats: Stat[] = [
+  {
+    value: years,
+    suffix: "+",
+    label: "Years of culinary and baking experience",
+    verified: true,
+  },
+  { value: 0, label: "Celebration cakes made", verified: false }, // TODO(client)
+  { value: 0, label: "Events catered", verified: false }, // TODO(client)
+];
+
+export const about = {
+  id: "about",
+  title: [
+    [{ text: "A chef's hand" }],
+    [{ text: "behind " }, { text: "every", accent: true }],
+    [{ text: "order" }],
+  ] satisfies Line[],
+  lede: `Aurel House is led by a chef with more than ${years} years of culinary and baking experience.`,
+  body: [
+    // CONFIRM
+    "That time has covered celebration cakes and patisserie, bread and desserts, and savoury food drawn from several cuisines. The result is a kitchen that can make the cake, the dessert table and the food for the whole occasion.",
+    "Every order starts with a conversation about the occasion, the people and the details, and is then made for that date and nobody else's.",
+  ],
+  disciplines: [
+    "Celebration cakes",
+    "Patisserie",
+    "Bakery & desserts",
+    "Savoury food",
+    "Event catering",
+  ],
+  portrait: img("handsKneading"),
+  detail: img("raspberriesHand"),
+};
+
+/* ------------------------------------------------------------------ */
+/* Repertoire                                                           */
+
+export type Act = {
   id: string;
   name: string;
+  /** One line shown on the card. */
   line: string;
-  items: CatalogueItem[];
+  image: ImageKey;
+  description: string;
+  variations: string[];
+  /** Client-supplied ingredient highlights only. Empty until supplied. */
+  highlights?: string[];
+  /** Client-supplied allergen information only. Empty until supplied. */
+  allergens?: string[];
+  enquiry: EnquiryIntent;
+  cta: string;
 };
 
-export const catalogue = {
+export const repertoire = {
   id: "repertoire",
   title: [[{ text: "The " }, { text: "repertoire", accent: true }]] satisfies Line[],
-  intro: "Four collections. Choose one, then open any creation for details.",
-  /**
-   * "sample": the client has supplied the category list only. Every detail
-   * view carries a visible note until this is set to "confirmed".
-   */
-  status: "sample" as "sample" | "confirmed",
-  sampleNote: "Sample details. The full catalogue is being prepared with Aurel House.",
+  intro:
+    "Five ways to bring Aurel House to the table. Open any of them to see what can be made for you.",
   allergenNote:
-    "Allergen information will be listed once verified. Tell us about any allergy when you enquire; every order is confirmed with you before it is made.",
-  categories: [
+    "Allergen and ingredient information is confirmed with you for every order. Tell us about any dietary requirements when you enquire.",
+  acts: [
     {
       id: "cakes",
       name: "Cakes",
-      line: "For birthdays, milestones and centrepieces",
-      items: [
-        {
-          id: "celebration-cakes",
-          name: "Celebration cakes",
-          summary: "Tiered and decorated for the day",
-          description:
-            "Cakes for birthdays, anniversaries and family milestones, designed around your theme and guest count.",
-          image: img("tieredCelebrationCake"),
-          ingredients: [
-            "Sponge of your choice",
-            "Buttercream or ganache",
-            "Fruit or chocolate fillings",
-          ],
-          sizes: "From a single tier to multiple tiers, sized to your guests",
-          variations: ["Birthday", "Anniversary", "Christening", "Graduation"],
-        },
-        {
-          id: "bespoke-cakes",
-          name: "Bespoke cakes",
-          summary: "Designed with you from a sketch or idea",
-          description:
-            "A cake designed from scratch: your flavours, your colours and a finish worked out together.",
-          image: img("pipingDetail"),
-          ingredients: ["Flavours chosen with you", "Hand-piped or sculpted finishes"],
-          sizes: "Quoted per design",
-          variations: ["Sculpted", "Hand-piped", "Floral", "Minimal"],
-        },
-        {
-          id: "signature-cakes",
-          name: "Signature cakes",
-          summary: "House cakes, layered and glazed",
-          description:
-            "A small set of house cakes, rich and layered, for when you want something exceptional without a bespoke design.",
-          image: img("operaGateau"),
-          ingredients: ["Chocolate", "Coffee", "Seasonal fruit", "Nuts in some recipes"],
-          sizes: "Whole cakes for sharing",
-          variations: ["Layered gâteau", "Torte", "Fruit gâteau"],
-        },
-        {
-          id: "special-occasion-cakes",
-          name: "Special occasion cakes",
-          summary: "Weddings, engagements, big days",
-          description:
-            "Statement cakes for weddings, engagements and once-in-a-lifetime occasions, planned well ahead.",
-          image: img("chocolateTorte"),
-          ingredients: ["Flavours chosen at consultation", "Fresh or sugar decorations"],
-          sizes: "Tiered or cutting cakes, sized to the occasion",
-          variations: ["Wedding", "Engagement", "Milestone birthday"],
-        },
+      line: "Celebration and signature cakes",
+      image: img("tieredCelebrationCake"),
+      description:
+        "Celebration cakes designed around your occasion and guest count, and a small repertoire of house signature cakes, layered and finished by hand.",
+      variations: [
+        "Birthday",
+        "Anniversary",
+        "Wedding",
+        "Engagement",
+        "Christening",
+        "Signature gâteaux",
       ],
+      enquiry: { kind: "order", category: "Celebration cake" },
+      cta: "Enquire about a cake",
     },
     {
       id: "patisserie",
       name: "Patisserie",
-      line: "Pastries, fine desserts and boxed selections",
-      items: [
-        {
-          id: "pastries",
-          name: "Pastries",
-          summary: "Laminated, enriched, baked fresh",
-          description:
-            "Croissants and pastries for breakfasts, meetings and gatherings, in sweet and savoury versions.",
-          image: img("croissantCrumb"),
-          ingredients: ["Butter", "Flour", "Seasonal fillings"],
-          sizes: "By the piece or by the tray",
-          variations: ["Croissants", "Pains au chocolat", "Danish", "Savoury"],
-        },
-        {
-          id: "fine-desserts",
-          name: "Fine desserts",
-          summary: "Plated desserts to finish a meal",
-          description:
-            "Composed desserts for dinners and events, plated or served individually.",
-          image: img("platedDessertDark"),
-          ingredients: ["Chocolate", "Fruit", "Creams and crumbs"],
-          sizes: "Individual portions",
-          variations: ["Plated", "Individual pots", "Dessert course"],
-        },
-        {
-          id: "patisserie-selections",
-          name: "Patisserie selections",
-          summary: "Tarts, choux and petits fours",
-          description:
-            "Mixed selections for dessert tables, gifts and afternoon gatherings.",
-          image: img("berryTartlets"),
-          ingredients: ["Pastry", "Fruit", "Creams", "Almond in some pieces"],
-          sizes: "Boxes and platters",
-          variations: ["Tartlets", "Choux", "Macarons", "Petits fours"],
-        },
+      line: "Pastries, tarts, choux and petits fours",
+      image: img("berryTartlets"),
+      description:
+        "Classic patisserie and pastries in individual and sharing sizes, for dessert tables, gift boxes, breakfasts and the end of a meal.",
+      variations: [
+        "Fruit tarts",
+        "Mille-feuille",
+        "Éclairs and choux",
+        "Macarons",
+        "Croissants and viennoiserie",
       ],
+      enquiry: { kind: "order", category: "Patisserie" },
+      cta: "Enquire about patisserie",
     },
     {
-      id: "bakery",
+      id: "bakery-desserts",
       name: "Bakery & desserts",
-      line: "Breads, bakes and sweet selections",
-      items: [
-        {
-          id: "bakery-creations",
-          name: "Bakery creations",
-          summary: "Slow-proved breads and bakes",
-          description:
-            "Breads and bakes for the table, from sourdough to enriched loaves.",
-          image: img("scoredSourdough"),
-          ingredients: ["Flour", "Water", "Salt", "Natural leaven"],
-          sizes: "Loaves and rolls",
-          variations: ["Sourdough", "Enriched breads", "Rolls"],
-        },
-        {
-          id: "dessert-collections",
-          name: "Dessert collections",
-          summary: "Cheesecakes, tarts and sharing desserts",
-          description: "Whole desserts for sharing at home or setting out at an event.",
-          image: img("bakedCheesecake"),
-          ingredients: ["Cream cheese", "Fruit", "Chocolate"],
-          sizes: "Whole desserts for sharing",
-          variations: ["Cheesecakes", "Tarts", "Traybakes"],
-        },
-        {
-          id: "sweet-selections",
-          name: "Sweet selections",
-          summary: "Small sweets for tables and gifts",
-          description: "Small sweet bites for dessert tables, favours and gift boxes.",
-          image: img("macaronStack"),
-          ingredients: ["Almond", "Sugar", "Ganache"],
-          sizes: "By the box or the platter",
-          variations: ["Macarons", "Truffles", "Biscuits"],
-        },
+      line: "Breads, bakes and desserts to finish",
+      image: img("scoredSourdough"),
+      description:
+        "Breads, bakes and desserts, from slow-proved loaves to cheesecakes and chocolate tarts for the table.",
+      variations: [
+        "Breads",
+        "Cheesecakes",
+        "Chocolate tarts",
+        "Plated desserts",
+        "Sharing desserts",
       ],
+      enquiry: { kind: "order", category: "Bakery & desserts" },
+      cta: "Enquire about bakery",
     },
     {
-      id: "cuisine",
-      name: "Cuisine & savoury",
-      line: "Food from several cuisines, savoury and prepared",
-      items: [
-        {
-          id: "multiple-cuisines",
-          name: "Multiple cuisines",
-          summary: "Several traditions, one standard",
-          description:
-            "Dishes drawn from several culinary traditions, cooked for a table or a function.",
-          image: img("dimSum"),
-          ingredients: ["Menu dependent"],
-          sizes: "For a table of six or a full function",
-          variations: ["Sharing", "Buffet", "Plated"],
-        },
-        {
-          id: "savoury-dishes",
-          name: "Savoury dishes",
-          summary: "Plated savoury courses",
-          description: "Savoury courses for seated dinners and events.",
-          image: img("searedScallops"),
-          ingredients: ["Menu dependent"],
-          sizes: "Per guest",
-          variations: ["Starters", "Mains", "Tasting courses"],
-        },
-        {
-          id: "prepared-food",
-          name: "Prepared food",
-          summary: "Ready to serve at home",
-          description: "Prepared dishes delivered or collected ready to serve.",
-          image: img("curry"),
-          ingredients: ["Menu dependent"],
-          sizes: "By the portion or the tray",
-          variations: ["Family trays", "Individual portions"],
-        },
-        {
-          id: "food-selections",
-          name: "Food selections",
-          summary: "Boards, canapés and platters",
-          description: "Grazing boards, canapés and platters for parties and receptions.",
-          image: img("grazingBoard"),
-          ingredients: ["Menu dependent"],
-          sizes: "By the board or per guest",
-          variations: ["Grazing boards", "Canapés", "Platters"],
-        },
+      id: "savoury",
+      name: "Savoury creations",
+      line: "Canapés, boards and dishes from several cuisines",
+      image: img("dimSum"),
+      description:
+        "Canapés, grazing boards and dishes drawn from several culinary traditions, cooked for a table of six or a full function.",
+      variations: [
+        "Canapés",
+        "Grazing boards",
+        "Sharing dishes",
+        "Buffets",
+        "Plated courses",
       ],
+      enquiry: {
+        kind: "celebration",
+        eventType: "Bespoke catering",
+        note: "Savoury food",
+      },
+      cta: "Enquire about savoury food",
     },
-  ] satisfies CatalogueCategory[],
+    {
+      id: "bespoke",
+      name: "Bespoke culinary experiences",
+      line: "The whole occasion from one kitchen",
+      image: img("dessertTable"),
+      description:
+        "The cake, the dessert table and the food for your guests, planned together around your brief, your venue and your numbers.",
+      variations: [
+        "Dessert tables",
+        "Celebration menus",
+        "Corporate catering",
+        "Seasonal events",
+      ],
+      enquiry: { kind: "bespoke", category: "Bespoke creation" },
+      cta: "Plan a bespoke experience",
+    },
+  ] satisfies Act[],
 };
 
 /* ------------------------------------------------------------------ */
+/* How it is made — sticky storytelling                                 */
 
-export type CraftStep = {
-  title: string;
-  text: string;
-  image: ImageKey;
-  video?: VideoKey;
-};
-
-export const craft = {
-  id: "craft",
+export const process = {
+  id: "process",
   title: [[{ text: "How it is " }, { text: "made", accent: true }]] satisfies Line[],
-  intro: "Six stages, all by hand. No recipes, just the care that goes in.",
+  lede: "Every order follows the same care, from the first ingredient to the moment it is served.",
   steps: [
     {
-      title: "Ingredients",
-      text: "Chosen for flavour first: fruit in season, good butter, proper chocolate.",
-      image: img("raspberriesHand"),
+      title: "Prepare",
+      text: "Ingredients are chosen for flavour and prepared fresh for each order.",
+      image: img("preparingIngredients"),
     },
     {
-      title: "Preparation",
-      text: "Mixed and kneaded by hand, by feel as much as by recipe.",
-      image: img("handsKneading"),
+      title: "Mix",
+      text: "Batters, doughs and fillings are made by hand, in quantities that suit the order.",
+      image: img("shapingRolls"),
     },
     {
-      title: "Decoration",
-      text: "Cakes piped and finished by hand, to the design agreed with you.",
+      title: "Bake",
+      text: "Bakes are given the time they need, so texture and colour come out right.",
+      image: img("sourdoughBaking"),
+    },
+    {
+      title: "Decorate",
+      text: "Piping, glazing and finishing are done by hand, because the last details are the ones guests notice.",
       image: img("pipingDetail"),
     },
     {
-      title: "Pastry finishing",
-      text: "Glazes, ganache and detailing applied piece by piece.",
-      image: img("chocolatePiping"),
-    },
-    {
-      title: "Presentation",
-      text: "Every plate composed so it looks as considered as it tastes.",
+      title: "Present",
+      text: "Each creation is finished and presented for the occasion it was made for.",
       image: img("platedDessertDark"),
     },
-    {
-      title: "The final piece",
-      text: "Checked, boxed or set out, ready for your occasion.",
-      image: img("petitFours"),
-    },
-  ] as CraftStep[],
+  ],
 };
 
 /* ------------------------------------------------------------------ */
+/* Every occasion                                                       */
 
-export type Pathway = {
+export type Occasion = {
   id: string;
   name: string;
-  /** Label on the collapsed panel. */
-  short: string;
-  for: string;
-  requests: string[];
-  image: ImageKey;
-  intent: EnquiryIntent;
+  text: string;
+  /** Its own image set, cycled in a slow loop (first image = the still). */
+  images: ImageKey[];
+  enquiry: EnquiryIntent;
+  cta: string;
 };
 
-export const pathways = {
+export const occasions = {
   id: "occasions",
-  title: [[{ text: "Ways to " }, { text: "order", accent: true }]] satisfies Line[],
-  intro:
-    "Six routes, from a single cake to a festival. Choose yours and we will quote for it.",
+  title: [[{ text: "Every " }, { text: "occasion", accent: true }]] satisfies Line[],
+  lede: "Tell us about the occasion and we will shape the food around it: the menu, the creations and the numbers, with a personalised quotation.",
+  promises: [
+    "Tailored to your numbers and venue",
+    "Menus and creations discussed with you",
+    "A personalised quotation for every enquiry",
+  ],
+  christmas: {
+    name: "Christmas",
+    title: [
+      [{ text: "Christmas at " }],
+      [{ text: "Aurel House", accent: true }],
+    ] satisfies Line[],
+    // CONFIRM — seasonal offer to verify with the client.
+    text: "Christmas cakes, festive bakes and desserts, and food for Christmas parties at home or at work, tailored to your table.",
+    items: [
+      "Christmas cakes & bakes",
+      "Festive desserts",
+      "Christmas party catering",
+      "Corporate Christmas events",
+    ],
+    images: [
+      img("mincePies"),
+      img("cinnamonStars"),
+      img("chocolateTorte"),
+      img("petitFours"),
+    ],
+    enquiry: { kind: "christmas" } satisfies EnquiryIntent,
+    cta: "Enquire about Christmas",
+  },
   items: [
     {
-      id: "cakes",
-      name: "Bespoke cakes & celebrations",
-      short: "Cakes & celebrations",
-      for: "Birthdays, anniversaries, special occasions and custom cakes.",
-      requests: [
-        "A celebration or bespoke cake",
-        "Patisserie to go with it",
-        "Collection or delivery",
-      ],
-      image: img("tieredCelebrationCake"),
-      intent: { path: "order", category: "Cakes" },
-    },
-    {
       id: "private",
-      name: "Private parties & gatherings",
-      short: "Private parties",
-      for: "House parties, family gatherings and private celebrations.",
-      requests: [
-        "Grazing boards and canapés",
-        "Sharing dishes",
-        "A cake or dessert table",
-      ],
-      image: img("grazingBoard"),
-      intent: { path: "event", eventType: "Private party or gathering" },
+      name: "Private celebrations",
+      text: "Birthdays, anniversaries and family milestones, with the cake and the food designed together.",
+      images: [img("berryCheesecake"), img("macaronStack"), img("strawberryTart")],
+      enquiry: { kind: "celebration", eventType: "Private celebration" },
+      cta: "Plan a celebration",
     },
     {
       id: "weddings",
-      name: "Weddings & special events",
-      short: "Weddings",
-      for: "Weddings, milestone celebrations and larger occasions.",
-      requests: [
-        "Wedding or statement cakes",
-        "Dessert tables",
-        "Food for the reception",
-      ],
-      image: img("banquetSetting"),
-      intent: { path: "event", eventType: "Wedding or special event" },
+      name: "Weddings",
+      text: "Wedding cakes, dessert tables and food for the reception, planned around your day.",
+      images: [img("tieredCelebrationCake"), img("dessertTable"), img("banquetSetting")],
+      enquiry: { kind: "celebration", eventType: "Wedding" },
+      cta: "Enquire about your wedding",
+    },
+    {
+      id: "house-parties",
+      name: "House parties",
+      text: "Grazing boards, canapés and sharing dishes, ready for your guests.",
+      images: [img("grazingBoard"), img("charcuterieSlate"), img("dimSum")],
+      enquiry: { kind: "party", eventType: "House party" },
+      cta: "Plan a house party",
     },
     {
       id: "corporate",
-      name: "Corporate & business events",
-      short: "Corporate",
-      for: "Corporate functions, professional gatherings and business catering.",
-      requests: ["Working lunches", "Canapé receptions", "Branded cakes or desserts"],
-      image: img("canapeSelection"),
-      intent: { path: "event", eventType: "Corporate or business event" },
+      name: "Corporate events",
+      text: "Working lunches, client receptions, launches and seasonal parties.",
+      images: [img("canapeSelection"), img("croissants"), img("milleFeuille")],
+      enquiry: { kind: "corporate", eventType: "Corporate event" },
+      cta: "Enquire for your company",
     },
     {
       id: "festivals",
-      name: "Festivals & large functions",
-      short: "Festivals",
-      for: "Larger food orders, festivals and organised functions.",
-      requests: [
-        "Food at volume",
-        "Buffets and trays",
-        "Menus planned around your numbers",
-      ],
-      image: img("paella"),
-      intent: { path: "event", eventType: "Festival or large function" },
+      name: "Festivals",
+      text: "Food for festivals and community events, cooked with the same care as a dinner for six.",
+      images: [img("paella"), img("curry"), img("baguettes")],
+      enquiry: { kind: "corporate", eventType: "Festival" },
+      cta: "Enquire about a festival",
+    },
+    {
+      id: "functions",
+      name: "Functions",
+      text: "Buffets, platters and trays for functions large and small.",
+      images: [img("buffetTrays"), img("bakedCheesecake"), img("loavesCooling")],
+      enquiry: { kind: "corporate", eventType: "Function" },
+      cta: "Enquire about a function",
     },
     {
       id: "bespoke",
       name: "Bespoke catering",
-      short: "Bespoke catering",
-      for: "Tailored food selections and a personalised quotation.",
-      requests: [
-        "A menu written for you",
-        "Several cuisines",
-        "Desserts and savoury together",
-      ],
-      image: img("dessertTable"),
-      intent: { path: "event", eventType: "Bespoke catering" },
+      text: "Plated courses, sharing menus or a dessert-only service, written for your event.",
+      images: [img("searedScallops"), img("platedDessertDark"), img("operaGateau")],
+      enquiry: { kind: "celebration", eventType: "Bespoke catering" },
+      cta: "Start a bespoke brief",
     },
-  ] satisfies Pathway[],
+  ] satisfies Occasion[],
 };
 
 /* ------------------------------------------------------------------ */
+/* From the pass — three continuously moving columns                   */
 
-export type GalleryCategory = "cakes" | "bakery" | "cuisine" | "events" | "behind";
+export const pass = {
+  id: "pass",
+  title: [[{ text: "From the " }, { text: "pass", accent: true }]] satisfies Line[],
+  lede: "Plates, bakes and finished pieces, as they leave the kitchen.",
+  columns: [
+    [
+      img("milleFeuille"),
+      img("strawberryTart"),
+      img("baguettes"),
+      img("chocolateTartlets"),
+    ],
+    [img("macaronStack"), img("chocolateTorte"), img("bakedCheesecake"), img("curry")],
+    [
+      img("berryCheesecake"),
+      img("operaGateau"),
+      img("croissants"),
+      img("charcuterieSlate"),
+    ],
+  ] satisfies ImageKey[][],
+};
+
+/* ------------------------------------------------------------------ */
+/* Gallery — photography and video                                     */
 
 export type GalleryItem =
-  | { kind: "image"; image: ImageKey; category: GalleryCategory; shape?: "tall" | "wide" }
-  | {
-      kind: "video";
-      video: VideoKey;
-      category: GalleryCategory;
-      shape?: "tall" | "wide";
-    };
+  { kind: "image"; image: ImageKey } | { kind: "video"; video: VideoKey };
 
 export const gallery = {
   id: "gallery",
-  title: [[{ text: "From the " }, { text: "pass", accent: true }]] satisfies Line[],
-  filters: [
-    { id: "all", label: "All" },
-    { id: "cakes", label: "Cakes" },
-    { id: "bakery", label: "Pastry & bakery" },
-    { id: "cuisine", label: "Cuisine & savoury" },
-    { id: "events", label: "Events" },
-    { id: "behind", label: "Behind the scenes" },
-  ] as const,
+  title: [[{ text: "The " }, { text: "gallery", accent: true }]] satisfies Line[],
+  lede: "Moments from the kitchen, in stills and in motion.",
+  /** The wide opening frame that zooms open as the section arrives. */
+  lead: img("platedDessertDark"),
   items: [
-    { kind: "image", image: img("milleFeuille"), category: "bakery", shape: "tall" },
-    { kind: "image", image: img("strawberryTart"), category: "bakery" },
-    { kind: "video", video: "cakeMaking", category: "behind", shape: "tall" },
-    { kind: "image", image: img("dessertTable"), category: "events", shape: "wide" },
-    { kind: "image", image: img("chocolateTartlets"), category: "bakery" },
-    { kind: "image", image: img("operaGateau"), category: "cakes" },
-    { kind: "image", image: img("paella"), category: "cuisine", shape: "wide" },
-    { kind: "image", image: img("sourdoughBaking"), category: "behind" },
-    { kind: "image", image: img("chocolateTorte"), category: "cakes", shape: "tall" },
-    { kind: "image", image: img("charcuterieSlate"), category: "cuisine" },
-    { kind: "image", image: img("buffetTrays"), category: "events" },
-    { kind: "image", image: img("croissants"), category: "bakery" },
-    { kind: "image", image: img("shapingRolls"), category: "behind", shape: "wide" },
-    { kind: "image", image: img("berryCheesecake"), category: "cakes" },
-    { kind: "image", image: img("banquetSetting"), category: "events" },
-    { kind: "image", image: img("loavesCooling"), category: "bakery" },
+    { kind: "video", video: vid("buttercreamPiping") },
+    { kind: "image", image: img("croissantCrumb") },
+    { kind: "image", image: img("tieredCelebrationCake") },
+    { kind: "video", video: vid("laminatingDough") },
+    { kind: "image", image: img("loavesCooling") },
+    { kind: "image", image: img("sourdoughCrumb") },
+    { kind: "video", video: vid("platedPastry") },
+    { kind: "image", image: img("petitFours") },
   ] satisfies GalleryItem[],
 };
 
 /* ------------------------------------------------------------------ */
+/* FAQ                                                                  */
 
-export type Testimonial = {
-  quote: string;
-  /** Only with the customer's written permission. */
-  name?: string;
-  context?: string;
-  /** Must be true before it is ever shown in production. */
-  verified: boolean;
-};
-
-export type Credential = {
-  label: string;
-  detail?: string;
-  href?: string;
-  verified: boolean;
-};
-
-export const trust = {
-  id: "trust",
-  title: [[{ text: "Why " }, { text: "Aurel House", accent: true }]] satisfies Line[],
-  stat: { value: `${brand.yearsExperience}+`, label: "years of baking and cooking" },
-  // CONFIRM — how the business works.
-  points: [
+export const faq = {
+  id: "faq",
+  title: [[{ text: "Good to " }, { text: "know", accent: true }]] satisfies Line[],
+  lede: "Answers to the questions we are asked most. Anything else, just ask.",
+  /** Shown in the cloche until a question is opened. */
+  image: img("petitFours"),
+  items: [
     {
-      title: "Made to order",
-      text: "Nothing is made until the details are agreed with you.",
+      q: "What types of cakes and food can I order?",
+      a: "Celebration and signature cakes, patisserie and pastries, bakery and desserts, and savoury food from several cuisines, from a single cake to catering for a whole event.",
+      image: img("petitFours"),
     },
-    { title: "One kitchen", text: "Cakes, desserts and savoury food planned together." },
     {
-      title: "Allergens taken seriously",
-      text: "Every allergy is discussed before an order is confirmed.",
+      q: "Can I request a bespoke creation?",
+      a: "Yes. Most orders are made to a brief. Share the occasion, any theme or reference and the number of guests, and we will talk through what is possible.",
+      image: img("pipingDetail"),
+    },
+    {
+      q: "Do you cater for weddings and private events?",
+      a: "Yes: weddings, private celebrations and house parties, as well as corporate events, festivals and functions. Choose the event option in the enquiry form to share the details.",
+      image: img("banquetSetting"),
+    },
+    {
+      q: "How far in advance should I enquire?",
+      a: "As early as you can, particularly for weddings, larger events and busy seasons. Every order is planned individually, so the time needed depends on what you would like. Get in touch and we will let you know.",
+      image: img("whiskingBatter"),
+    },
+    {
+      q: "Can I discuss dietary requirements and allergens?",
+      a: "Yes. Tell us about any dietary requirements or allergies when you enquire. Ingredient and allergen information is discussed and confirmed with you for every order.",
+      image: img("preparingIngredients"),
+    },
+    {
+      q: "How do I request a quotation?",
+      a: "Use the enquiry form and choose the type of enquiry. We will reply to talk through the details and prepare a personalised quotation.",
+      image: img("raspberriesHand"),
+    },
+    {
+      q: "Can I enquire about Christmas orders?",
+      a: "Yes. Choose Christmas in the enquiry form for festive cakes, bakes, desserts or Christmas party catering, at home or for your workplace.",
+      image: img("mincePies"),
+    },
+    {
+      q: "What information should I provide when making an enquiry?",
+      a: "The occasion and date, the number of guests or portions, where it will take place, any dietary requirements, and any ideas or references you have. If you are not sure yet, a short message is a good start.",
+      image: img("handsKneading"),
     },
   ],
-  /** Real, verified customer feedback only. Empty until supplied. */
-  testimonials: [] as Testimonial[],
-  /** Verified awards, press and credentials only. Empty until supplied. */
-  credentials: [] as Credential[],
 };
 
 /* ------------------------------------------------------------------ */
+/* Quotation                                                            */
 
 export const quote = {
   id: "quote",
@@ -518,25 +509,81 @@ export const quote = {
     [{ text: "Request a" }],
     [{ text: "quotation", accent: true }],
   ] satisfies Line[],
-  lede: "Three short steps. We reply to talk it through.",
-  orderCategories: catalogue.categories.map((c) => ({
-    name: c.name,
-    items: c.items.map((i) => i.name),
-  })),
+  lede: "For a single cake or a full event, tell us about the occasion. Aurel House will come back to you to talk it through.",
+  /** Behind the invitation: a table set for a celebration. */
+  image: img("dessertTable"),
+  steps: [
+    "Tell us about the occasion",
+    "We talk through ideas, numbers and a quotation",
+    "Confirm the details and the date",
+  ],
+  kinds: [
+    {
+      id: "order",
+      label: "Cakes and desserts",
+      hint: "Celebration cakes, patisserie, bakes",
+    },
+    { id: "bespoke", label: "Bespoke creation", hint: "Made to your own brief" },
+    {
+      id: "celebration",
+      label: "Wedding or celebration",
+      hint: "Weddings, birthdays, milestones",
+    },
+    { id: "party", label: "Private party", hint: "House parties and gatherings" },
+    {
+      id: "corporate",
+      label: "Corporate catering",
+      hint: "Lunches, receptions, launches",
+    },
+    {
+      id: "christmas",
+      label: "Christmas order",
+      hint: "Festive cakes, bakes and parties",
+    },
+    { id: "general", label: "General enquiry", hint: "Anything else" },
+  ] satisfies { id: EnquiryKind; label: string; hint: string }[],
+  /**
+   * Requirements a visitor can tick. They describe what the visitor needs;
+   * they are not claims about the kitchen. Each is discussed and confirmed.
+   */
+  dietary: [
+    "Vegetarian",
+    "Vegan",
+    "Gluten-free",
+    "Dairy-free",
+    "Egg-free",
+    "Nut allergy",
+    "Halal",
+    "Other allergy",
+  ],
+  categories: {
+    order: [
+      "Celebration cake",
+      "Signature cake",
+      "Wedding cake",
+      "Patisserie",
+      "Pastries",
+      "Bakery & desserts",
+      "Savoury food",
+      "Something else",
+    ],
+    bespoke: ["Bespoke cake", "Dessert table", "Bespoke creation", "Something else"],
+    christmas: [
+      "Christmas cakes & bakes",
+      "Festive desserts",
+      "Christmas party catering",
+      "Corporate Christmas event",
+      "Something else",
+    ],
+  },
   eventTypes: [
-    "Private party or gathering",
-    "Wedding or special event",
-    "Corporate or business event",
-    "Festival or large function",
+    "Wedding",
+    "Private celebration",
+    "House party",
+    "Corporate event",
+    "Festival",
+    "Function",
     "Bespoke catering",
     "Something else",
-  ],
-  arrangements: [
-    "Drop-off, ready to serve",
-    "Buffet",
-    "Plated service",
-    "Canapés and grazing",
-    "Dessert table",
-    "Not sure yet",
   ],
 };

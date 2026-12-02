@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { brand } from "@/config/brand";
-import { catalogue } from "@/content/home";
+import { repertoire } from "@/content/home";
 
 function Mark() {
   return (
@@ -64,10 +64,10 @@ export function SiteFooter() {
           <div className="lg:col-span-3">
             <p className="text-sm text-ash">Repertoire</p>
             <ul className="mt-4 space-y-1">
-              {catalogue.categories.map((category) => (
-                <li key={category.id}>
-                  <Link href={`/#${catalogue.id}`} className="link-draw">
-                    {category.name}
+              {repertoire.acts.map((act) => (
+                <li key={act.id}>
+                  <Link href={`/#${repertoire.id}`} className="link-draw">
+                    {act.name}
                   </Link>
                 </li>
               ))}
@@ -118,9 +118,9 @@ export function SiteFooter() {
         <p>
           © {brand.legalName} · {brand.descriptor}
         </p>
-        <Link href="/credits" className="link-draw self-start sm:self-auto">
+        {/* <Link href="/credits" className="link-draw self-start sm:self-auto">
           Photography credits
-        </Link>
+        </Link> */}
       </div>
     </footer>
   );

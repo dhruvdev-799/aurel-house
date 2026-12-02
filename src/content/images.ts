@@ -312,9 +312,9 @@ export const images = {
     },
   },
   chocolateDark: {
-    src: "/images/stand-in/chocolate-dark.jpg",
-    width: 1920,
-    height: 1280,
+    src: "/images/stand-in/hero.jpeg",
+    width: 2048,
+    height: 1365,
     alt: "Chocolate ganache tartlets piped with white and dark chocolate",
     credit: {
       author: "Tammy Green",
@@ -477,19 +477,6 @@ export const images = {
         "https://commons.wikimedia.org/wiki/File:Raspberries_in_hands,_more_close-up.jpg",
     },
   },
-  chocolatePiping: {
-    src: "/images/stand-in/chocolate-piping.jpg",
-    width: 1920,
-    height: 1285,
-    alt: "Chocolate being piped onto a glazed cake",
-    credit: {
-      author: "Piseth1",
-      licence: "CC BY-SA 3.0",
-      licenceUrl: "https://creativecommons.org/licenses/by-sa/3.0",
-      source:
-        "https://commons.wikimedia.org/wiki/File:Silver_plating_at_Artisans_Angkor.JPG",
-    },
-  },
   cakeMakingPoster: {
     src: "/images/stand-in/cake-making-poster.jpg",
     width: 500,
@@ -502,6 +489,104 @@ export const images = {
       source: "https://commons.wikimedia.org/wiki/File:Cake_making.webm",
     },
   },
+  cinnamonStars: {
+    src: "/images/stand-in/cinnamon-stars.jpg",
+    width: 1920,
+    height: 1280,
+    alt: "Cinnamon star biscuits with white icing",
+    credit: {
+      author: "Marek Ślusarczyk ( Tupungato ) Photo portfolio",
+      licence: "CC BY 3.0",
+      licenceUrl: "https://creativecommons.org/licenses/by/3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:015_Christmas_gingerbread_cookies_in_Austria_-_Austrian_Christmas_food.jpg",
+    },
+  },
+  mincePies: {
+    src: "/images/stand-in/mince-pies.jpg",
+    width: 1920,
+    height: 1333,
+    alt: "Mince pies with crimped pastry lids",
+    credit: {
+      author: "Lindy Buckley",
+      licence: "CC BY 2.0",
+      licenceUrl: "https://creativecommons.org/licenses/by/2.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Homemade_mince_pies_-_32046808647.jpg",
+    },
+  },
 } satisfies Record<string, SiteImage>;
 
 export type ImageKey = keyof typeof images;
+
+/* ------------------------------------------------------------------ */
+
+export type SiteVideo = {
+  /** H.264 MP4 (Safari/iOS) and VP9 WebM; the first playable source wins. */
+  mp4: string;
+  webm: string;
+  /** Poster: shown before load, under reduced motion and with data saver. */
+  poster: string;
+  width: number;
+  height: number;
+  /** Describes the footage for assistive technology. */
+  label: string;
+  credit?: Credit & { adapted?: string };
+};
+
+/**
+ * Video registry. EVERY CLIP HERE IS A TEMPORARY STAND-IN trimmed from a
+ * licensed Wikimedia Commons video — none shows Aurel House. Replace each
+ * with the client's own footage (same key) and delete its `credit`.
+ */
+export const videos = {
+  laminatingDough: {
+    mp4: "/media/stand-in/laminating-dough.mp4",
+    webm: "/media/stand-in/laminating-dough.webm",
+    poster: "/media/stand-in/laminating-dough.jpg",
+    width: 1280,
+    height: 720,
+    label: "Hands rolling and folding laminated pastry dough",
+    credit: {
+      author: "Chef's Roll",
+      licence: "CC BY 3.0",
+      licenceUrl: "https://creativecommons.org/licenses/by/3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Vegan_Pastry_-_Voted_Best_Croissant_in_Miami.webm",
+      adapted: "Trimmed to 6 seconds, re-encoded, no audio",
+    },
+  },
+  platedPastry: {
+    mp4: "/media/stand-in/plated-pastry.mp4",
+    webm: "/media/stand-in/plated-pastry.webm",
+    poster: "/media/stand-in/plated-pastry.jpg",
+    width: 1280,
+    height: 720,
+    label: "A laminated pastry nest topped with salad leaves on a white plate",
+    credit: {
+      author: "Chef's Roll",
+      licence: "CC BY 3.0",
+      licenceUrl: "https://creativecommons.org/licenses/by/3.0",
+      source:
+        "https://commons.wikimedia.org/wiki/File:Vegan_Pastry_-_Voted_Best_Croissant_in_Miami.webm",
+      adapted: "Trimmed to 3 seconds, re-encoded, no audio",
+    },
+  },
+  buttercreamPiping: {
+    mp4: "/media/stand-in/buttercream-piping.mp4",
+    webm: "/media/stand-in/buttercream-piping.webm",
+    poster: "/media/stand-in/buttercream-piping.jpg",
+    width: 540,
+    height: 960,
+    label: "Buttercream rosettes decorated with sugar pearls on a cake",
+    credit: {
+      author: "Adimora chidinma",
+      licence: "CC BY 4.0",
+      licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+      source: "https://commons.wikimedia.org/wiki/File:Cake_making.webm",
+      adapted: "Trimmed to 8 seconds, cropped, re-encoded, no audio",
+    },
+  },
+} satisfies Record<string, SiteVideo>;
+
+export type VideoKey = keyof typeof videos;

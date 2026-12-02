@@ -1,187 +1,161 @@
 /**
- * Enquiry schema shared by the client (per-step checks) and the server
- * (authoritative validation). Pure functions only — safe in both bundles.
+ * Shared types, field configuration and validation for the enquiry form
+ * (client + server). Each enquiry kind shows only the fields it needs.
  */
 
-export type EnquiryPath = "order" | "event";
-
-export const FIELDS = [
-  "path",
-  // Product / individual order
-  "orderCategory",
-  "product",
-  "quantity",
-  "fulfilment",
-  "allergens",
-  // Event / catering quotation
-  "eventType",
-  "guests",
-  "cuisine",
-  "arrangement",
-  "budget",
-  // Shared
-  "date",
-  "location",
-  "dietary",
-  "name",
-  "email",
-  "phone",
-  "details",
-  "consent",
+export const ENQUIRY_KINDS = [
+  "order",
+  "bespoke",
+  "celebration",
+  "party",
+  "corporate",
+  "christmas",
+  "general",
 ] as const;
+export type EnquiryKind = (typeof ENQUIRY_KINDS)[number];
 
-export type EnquiryField = (typeof FIELDS)[number];
-export type EnquiryValues = Record<EnquiryField, string>;
-export type EnquiryErrors = Partial<Record<EnquiryField, string>>;
+export type EnquiryFields = {
+  kind: EnquiryKind;
+  name: string;
+  email: string;
+  phone: string;
+  /** Product category (orders, bespoke, Christmas). */
+  category: string;
+  /** Event type (celebrations, corporate, Christmas). */
+  eventType: string;
+  date: string;
+  location: string;
+  guests: string;
+  portions: string;
+  cuisine: string;
+  dietary: string;
+  customisation: string;
+  message: string;
+};
+
+export type FieldName = Exclude<keyof EnquiryFields, "kind">;
+
+/** Which optional fields each enquiry kind shows, in display order. */
+export const FIELDS_BY_KIND: Record<EnquiryKind, FieldName[]> = {
+  order: ["category", "date", "portions", "customisation", "dietary"],
+  bespoke: ["category", "date", "portions", "customisation", "dietary"],
+  celebration: ["eventType", "date", "location", "guests", "cuisine", "dietary"],
+  party: ["eventType", "date", "location", "guests", "cuisine", "dietary"],
+  corporate: ["eventType", "date", "location", "guests", "cuisine", "dietary"],
+  christmas: ["category", "date", "location", "guests", "portions", "dietary"],
+  general: [],
+};
+
+export type EnquiryErrors = Partial<Record<keyof EnquiryFields, string>>;
 
 export type EnquiryState =
   | { status: "idle" }
-  | { status: "invalid"; errors: EnquiryErrors; values: EnquiryValues }
-  | { status: "sent"; values: EnquiryValues }
-  | { status: "unconfigured"; values: EnquiryValues }
-  | { status: "failed"; values: EnquiryValues };
+  | { status: "invalid"; errors: EnquiryErrors; values: Partial<EnquiryFields> }
+  | { status: "sent" }
+  | { status: "failed"; message: string; values: Partial<EnquiryFields> };
 
-/** Which form step each field lives on (0 type · 1 details · 2 you). */
-export const STEP_OF: Record<EnquiryField, 0 | 1 | 2> = {
-  path: 0,
-  orderCategory: 1,
-  product: 1,
-  quantity: 1,
-  fulfilment: 1,
-  allergens: 1,
-  eventType: 1,
-  guests: 1,
-  cuisine: 1,
-  arrangement: 1,
-  budget: 1,
-  date: 1,
-  location: 1,
-  dietary: 2,
-  name: 2,
-  email: 2,
-  phone: 2,
-  details: 2,
-  consent: 2,
-};
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX = 4000;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const PHONE = /^[+()\d\s-]{7,20}$/;
-const LIMIT = 2000;
-
-export function readEnquiry(form: FormData): EnquiryValues {
-  const values = {} as EnquiryValues;
-  for (const field of FIELDS)
-    values[field] = String(form.get(field) ?? "")
-      .trim()
-      .slice(0, LIMIT);
-  values.path = values.path === "event" ? "event" : "order";
+export function readEnquiry(form: FormData): EnquiryFields {
+  const get = (key: keyof EnquiryFields) => String(form.get(key) ?? "").trim();
+  const kind = get("kind") as EnquiryKind;
+  const values: EnquiryFields = {
+    kind: ENQUIRY_KINDS.includes(kind) ? kind : "general",
+    name: get("name"),
+    email: get("email"),
+    phone: get("phone"),
+    category: get("category"),
+    eventType: get("eventType"),
+    date: get("date"),
+    location: get("location"),
+    guests: get("guests"),
+    portions: get("portions"),
+    cuisine: get("cuisine"),
+    // Ticked requirements first, then anything written out.
+    dietary: [
+      form
+        .getAll("dietaryNeeds")
+        .map((value) => String(value).trim())
+        .filter(Boolean)
+        .join(", "),
+      get("dietary"),
+    ]
+      .filter(Boolean)
+      .join(". "),
+    customisation: get("customisation"),
+    message: get("message"),
+  };
+  // Drop fields that do not belong to this kind, so stale values never travel.
+  const allowed = new Set<FieldName>([
+    ...FIELDS_BY_KIND[values.kind],
+    "name",
+    "email",
+    "phone",
+    "message",
+  ]);
+  (Object.keys(values) as (keyof EnquiryFields)[]).forEach((key) => {
+    if (key !== "kind" && !allowed.has(key)) values[key] = "";
+  });
   return values;
 }
 
-function isFutureOrToday(date: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  return new Date(`${date}T00:00:00`) >= today;
-}
-
-/** Validate one step (client) or every step (server, `step` omitted). */
-export function validateEnquiry(values: EnquiryValues, step?: 0 | 1 | 2): EnquiryErrors {
-  const errors: EnquiryErrors = {};
-  const check = (field: EnquiryField, ok: boolean, message: string) => {
-    if ((step === undefined || STEP_OF[field] === step) && !ok) errors[field] = message;
-  };
-  const isOrder = values.path === "order";
-
-  if (isOrder) {
-    check(
-      "orderCategory",
-      Boolean(values.orderCategory),
-      "Choose the collection you are interested in.",
-    );
-    check(
-      "fulfilment",
-      Boolean(values.fulfilment),
-      "Let us know if you would like collection or delivery.",
-    );
-    if (values.fulfilment === "Delivery") {
-      check(
-        "location",
-        values.location.length >= 2,
-        "Add the delivery town or postcode area.",
-      );
-    }
-  } else {
-    check("eventType", Boolean(values.eventType), "Choose the type of event.");
-    check("location", values.location.length >= 2, "Add where the event will be.");
-    check(
-      "guests",
-      /^\d{1,6}$/.test(values.guests) && Number(values.guests) > 0,
-      "Enter an estimated number of guests, as a number.",
-    );
+/**
+ * The rule for one field, given every value in the form (some rules depend
+ * on the enquiry kind). Shared by the server and by the form's inline,
+ * as-you-go validation, so both always agree.
+ */
+export function fieldError(
+  name: keyof EnquiryFields,
+  values: EnquiryFields,
+): string | undefined {
+  const fields = FIELDS_BY_KIND[values.kind];
+  const value = values[name];
+  switch (name) {
+    case "name":
+      return value.length < 2 ? "Please tell us your name." : undefined;
+    case "email":
+      return EMAIL.test(value) ? undefined : "Please enter a valid email address.";
+    case "phone":
+      return value && !/^[\d\s()+-]{7,20}$/.test(value)
+        ? "Please enter a valid phone number, or leave it blank."
+        : undefined;
+    case "category":
+      return fields.includes("category") && !value
+        ? "Please choose what you would like."
+        : undefined;
+    case "eventType":
+      return fields.includes("eventType") && !value
+        ? "Please choose the type of event."
+        : undefined;
+    case "guests":
+      return value && !/^\d{1,5}$/.test(value)
+        ? "Please enter the number of guests as a number."
+        : undefined;
+    case "date":
+      return value && value < new Date().toISOString().slice(0, 10)
+        ? "Please choose a date in the future."
+        : undefined;
+    case "message":
+      // A general enquiry is only its message; others need nothing more.
+      if (values.kind === "general" && value.length < 10)
+        return "Please tell us a little about your enquiry.";
+      return value.length > MAX ? "Please keep this under 4,000 characters." : undefined;
+    case "customisation":
+    case "dietary":
+    case "cuisine":
+    case "location":
+      return value.length > MAX ? "Please keep this under 4,000 characters." : undefined;
+    default:
+      return undefined;
   }
-  check(
-    "date",
-    isFutureOrToday(values.date),
-    isOrder
-      ? "Choose the date you need it, today or later."
-      : "Choose the event date, today or later.",
-  );
-
-  check("name", values.name.length >= 2, "Please tell us your name.");
-  check(
-    "email",
-    EMAIL.test(values.email),
-    "Enter an email address like name@example.com.",
-  );
-  check(
-    "phone",
-    !values.phone || PHONE.test(values.phone),
-    "Enter a phone number using digits, spaces or +.",
-  );
-  check(
-    "consent",
-    values.consent === "yes",
-    "Please confirm we may use these details to reply.",
-  );
-
-  return errors;
 }
 
-/** A plain-text summary used for email, webhooks and WhatsApp messages. */
-export function summariseEnquiry(v: EnquiryValues): string {
-  const rows: [string, string][] =
-    v.path === "order"
-      ? [
-          ["Enquiry", "Product / individual order"],
-          ["Collection", v.orderCategory],
-          ["Creation", v.product],
-          ["Quantity / portions", v.quantity],
-          ["Date needed", v.date],
-          ["Collection or delivery", v.fulfilment],
-          ["Location", v.location],
-          ["Dietary requirements", v.dietary],
-          ["Allergens / questions", v.allergens],
-        ]
-      : [
-          ["Enquiry", "Event / catering quotation"],
-          ["Event type", v.eventType],
-          ["Event date", v.date],
-          ["Location", v.location],
-          ["Estimated guests", v.guests],
-          ["Food / cuisine", v.cuisine],
-          ["Catering arrangement", v.arrangement],
-          ["Dietary requirements", v.dietary],
-          ["Approximate budget", v.budget],
-        ];
-  rows.push(
-    ["Name", v.name],
-    ["Email", v.email],
-    ["Phone", v.phone],
-    ["Details", v.details],
-  );
-  return rows
-    .filter(([, value]) => value)
-    .map(([label, value]) => `${label}: ${value}`)
-    .join("\n");
+export function validateEnquiry(values: EnquiryFields): EnquiryErrors {
+  const errors: EnquiryErrors = {};
+  (Object.keys(values) as (keyof EnquiryFields)[]).forEach((name) => {
+    const message = fieldError(name, values);
+    if (message) errors[name] = message;
+  });
+  return errors;
 }

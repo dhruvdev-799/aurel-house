@@ -17,14 +17,9 @@ import { Bricolage_Grotesque, Instrument_Sans, Instrument_Serif } from "next/fon
 
 export const fontDisplay = Bricolage_Grotesque({
   subsets: ["latin"],
-  // Width axis only (condensed display cut); the optical-size axis added weight without visible benefit.
-  axes: ["wdth"],
+  axes: ["wdth", "opsz"],
   variable: "--font-display",
   display: "swap",
-  // The display face is set condensed (font-stretch 75%). Next's automatic
-  // Arial-based fallback is far wider and reflowed the hero while the font
-  // loaded, so fall back to system condensed faces instead (globals.css).
-  adjustFontFallback: false,
 });
 
 export const fontAccent = Instrument_Serif({

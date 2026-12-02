@@ -8,6 +8,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["192.168.1.246"],
+
   reactStrictMode: true,
   poweredByHeader: false,
   // The floating dev indicator overlapped page content in reviews.

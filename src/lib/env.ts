@@ -19,4 +19,10 @@ function normaliseUrl(value: string | undefined): string {
 
 export const env = {
   siteUrl: normaliseUrl(process.env.NEXT_PUBLIC_SITE_URL),
+  /**
+   * Search engines may index the site only when this is exactly "1". Off by
+   * default, so review and staging deployments (stand-in photography,
+   * unconfirmed copy) stay out of search results until launch.
+   */
+  indexable: process.env.NEXT_PUBLIC_SITE_INDEXABLE === "1",
 } as const;

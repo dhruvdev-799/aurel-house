@@ -45,7 +45,11 @@ export function Heading({
       data-lines={motion === "scroll" ? "" : undefined}
     >
       {lines.map((line, i) => (
-        <span key={i} className="block overflow-hidden pb-[0.06em]" {...lineAttr}>
+        <span
+          key={i}
+          className="-mb-[0.08em] block overflow-hidden pt-[0.02em] pb-[0.14em]"
+          {...lineAttr}
+        >
           <span className="block">
             {line.map((segment, j) =>
               segment.accent ? (
