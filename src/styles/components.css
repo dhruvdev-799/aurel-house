@@ -1,0 +1,228 @@
+/*
+ * Component styles that read better as CSS than utilities.
+ * Everything reads from tokens.css.
+ */
+
+@layer components {
+  /* Accent word: the only serif on the site. */
+  .accent {
+    font-family: var(--font-accent);
+    font-style: italic;
+    font-weight: 400;
+    font-stretch: 100%;
+    text-transform: none;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    min-height: 3.25rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    overflow: hidden;
+    border-radius: 999px;
+    padding: 0 1.6rem;
+    white-space: nowrap;
+    font-size: var(--aurel-text-sm);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    transition:
+      color var(--aurel-duration-base) var(--aurel-ease-out),
+      transform var(--aurel-duration-fast) var(--aurel-ease-out);
+  }
+  .btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    transform: translateY(101%);
+    transition: transform var(--aurel-duration-base) var(--aurel-ease-out);
+  }
+  .btn:hover::before,
+  .btn:focus-visible::before {
+    transform: translateY(0);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn .btn-arrow {
+    transition: transform var(--aurel-duration-base) var(--aurel-ease-out);
+  }
+  .btn:hover .btn-arrow {
+    transform: rotate(-45deg);
+  }
+
+  .btn-signature {
+    background: var(--aurel-persimmon);
+    color: var(--aurel-stage);
+  }
+  .btn-signature::before {
+    background: var(--aurel-cream);
+  }
+
+  .btn-ghost {
+    box-shadow: inset 0 0 0 1px var(--aurel-line-dark);
+    color: var(--aurel-cream);
+  }
+  .btn-ghost::before {
+    background: var(--aurel-cream);
+  }
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    color: var(--aurel-stage);
+  }
+
+  .btn-ink {
+    background: var(--aurel-ink);
+    color: var(--aurel-cream);
+  }
+  .btn-ink::before {
+    background: var(--aurel-persimmon);
+  }
+  .btn-ink:hover,
+  .btn-ink:focus-visible {
+    color: var(--aurel-stage);
+  }
+
+  /* ---------- Underline link ---------- */
+  .link-draw {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.4rem;
+    white-space: nowrap;
+  }
+  .link-draw::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.2rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--aurel-duration-base) var(--aurel-ease-out);
+  }
+  .link-draw:hover::after,
+  .link-draw:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  /* ---------- Photo frame ---------- */
+  .frame {
+    position: relative;
+    overflow: hidden;
+    background: var(--aurel-smoke);
+  }
+  /* One gentle grade across mixed stand-in photography. */
+  .frame img {
+    filter: saturate(0.94) contrast(1.05);
+    transition: transform 1s var(--aurel-ease-out);
+  }
+  .zoom-on-hover:hover .frame img,
+  .zoom-on-hover:focus-visible .frame img {
+    transform: scale(1.04);
+  }
+
+  /* Shade for type laid over photographs. */
+  .shade-bottom {
+    background: linear-gradient(
+      to top,
+      rgb(18 14 12 / 0.94),
+      rgb(18 14 12 / 0.45) 42%,
+      transparent 72%
+    );
+  }
+
+  /* ---------- Marquee ---------- */
+  .marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 40s linear infinite;
+  }
+  .marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* ---------- Custom cursor: native pointer hidden only while ours is mounted ---------- */
+  .has-cursor,
+  .has-cursor a,
+  .has-cursor button,
+  .has-cursor [data-cursor] {
+    cursor: none;
+  }
+  .has-cursor input,
+  .has-cursor textarea,
+  .has-cursor select {
+    cursor: auto;
+  }
+
+  .scroll-locked {
+    overflow: hidden;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Hero entrance (CSS only: runs on first paint, never waits for JS) ----------
+ * The hero is fully rendered in the HTML. These short animations start the
+ * moment the page paints: the photograph settles, the headline lines lift in
+ * and a persimmon rule draws. Total under one second; nothing is hidden for
+ * longer than ~0.3s and reduced motion skips it entirely.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-media {
+    animation: hero-settle 1.6s var(--aurel-ease-out) both;
+  }
+  .hero-line > span {
+    animation: hero-lift 0.9s var(--aurel-ease-out) both;
+  }
+  .hero-line:nth-child(2) > span {
+    animation-delay: 0.07s;
+  }
+  .hero-line:nth-child(3) > span {
+    animation-delay: 0.14s;
+  }
+  .hero-rule {
+    animation: hero-rule 0.9s 0.25s var(--aurel-ease-out) both;
+  }
+  .hero-after {
+    animation: hero-fade 0.7s 0.3s var(--aurel-ease-out) both;
+  }
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.06);
+  }
+}
+@keyframes hero-lift {
+  from {
+    transform: translateY(40%);
+    opacity: 0;
+  }
+}
+@keyframes hero-rule {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Reveal-once targets start visible; JS only animates them in when motion is allowed. */

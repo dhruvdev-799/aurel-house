@@ -1,0 +1,60 @@
+/*
+ * AUREL HOUSE — "Culinary Theatre" design tokens.
+ *
+ * The site is a stage: a warm near-black ground where photographs are lit
+ * like plates under a pass lamp. Porcelain is the one light scene (the
+ * gallery and product sheets). Persimmon is the signature — the stage light —
+ * used for actions, accent words and the enquiry curtain. Saffron is a small
+ * secondary highlight only.
+ *
+ * Contrast (WCAG 2.1, measured):
+ *   porcelain on stage 16.8 · persimmon on stage 5.2 · stage on persimmon 5.2
+ *   persimmon on porcelain 3.2 → large type only; use persimmon-deep (5.0)
+ *   ash on stage 8.2 · ink-soft on porcelain 6.3 · saffron on stage 10.4
+ */
+
+:root {
+  /* Grounds */
+  --aurel-stage: #120e0c;
+  --aurel-smoke: #1e1815;
+  --aurel-char: #2a221e;
+  --aurel-porcelain: #f3efe8;
+  --aurel-linen: #e7e0d5;
+
+  /* Signature */
+  --aurel-persimmon: #e4572e;
+  --aurel-persimmon-deep: #b93a17;
+  --aurel-saffron: #f0b44c;
+
+  /* Text */
+  --aurel-cream: #f3eee6;
+  --aurel-ash: #b3a89c;
+  --aurel-ink: #17110e;
+  --aurel-ink-soft: #5e5650;
+
+  /* Lines */
+  --aurel-line-dark: rgb(243 238 230 / 0.14);
+  --aurel-line-light: rgb(23 17 14 / 0.14);
+
+  /* Type scale — fluid, 360px → 1440px */
+  --aurel-text-xs: 0.75rem;
+  --aurel-text-sm: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --aurel-text-base: clamp(1rem, 0.96rem + 0.19vw, 1.125rem);
+  --aurel-text-lg: clamp(1.125rem, 1.02rem + 0.45vw, 1.4375rem);
+  --aurel-text-xl: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem);
+  --aurel-text-2xl: clamp(2.25rem, 1.6rem + 2.9vw, 4.25rem);
+  --aurel-text-3xl: clamp(3rem, 1.9rem + 4.9vw, 6.75rem);
+  --aurel-text-mega: clamp(3.5rem, 1rem + 11vw, 13rem);
+
+  /* Layout */
+  --aurel-gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3rem);
+  --aurel-max-width: 100rem;
+  --aurel-radius: 1.25rem;
+  --aurel-radius-sm: 0.75rem;
+
+  /* Motion — shared by CSS, GSAP and Framer Motion */
+  --aurel-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --aurel-ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --aurel-duration-fast: 220ms;
+  --aurel-duration-base: 500ms;
+}

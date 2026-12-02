@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+
+@theme inline {
+  --color-stage: var(--aurel-stage);
+  --color-smoke: var(--aurel-smoke);
+  --color-char: var(--aurel-char);
+  --color-porcelain: var(--aurel-porcelain);
+  --color-linen: var(--aurel-linen);
+  --color-persimmon: var(--aurel-persimmon);
+  --color-persimmon-deep: var(--aurel-persimmon-deep);
+  --color-saffron: var(--aurel-saffron);
+  --color-cream: var(--aurel-cream);
+  --color-ash: var(--aurel-ash);
+  --color-ink: var(--aurel-ink);
+  --color-ink-soft: var(--aurel-ink-soft);
+  --color-line-dark: var(--aurel-line-dark);
+  --color-line-light: var(--aurel-line-light);
+
+  --font-display:
+    var(--font-display), "Helvetica Neue", "Bahnschrift", "Arial Narrow",
+    "Roboto Condensed", sans-serif;
+  --font-accent: var(--font-accent), Georgia, serif;
+  --font-sans: var(--font-sans), system-ui, sans-serif;
+
+  --text-xs: var(--aurel-text-xs);
+  --text-sm: var(--aurel-text-sm);
+  --text-base: var(--aurel-text-base);
+  --text-lg: var(--aurel-text-lg);
+  --text-xl: var(--aurel-text-xl);
+  --text-2xl: var(--aurel-text-2xl);
+  --text-3xl: var(--aurel-text-3xl);
+  --text-mega: var(--aurel-text-mega);
+  --text-xs--line-height: 1.4;
+  --text-sm--line-height: 1.5;
+  --text-base--line-height: 1.55;
+  --text-lg--line-height: 1.45;
+  --text-xl--line-height: 1;
+  --text-2xl--line-height: 0.95;
+  --text-3xl--line-height: 0.9;
+  --text-mega--line-height: 0.85;
+
+  --radius-stage: var(--aurel-radius);
+  --radius-stage-sm: var(--aurel-radius-sm);
+
+  --ease-aurel: var(--aurel-ease-out);
+  --ease-aurel-in-out: var(--aurel-ease-in-out);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--aurel-stage);
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    background: var(--aurel-stage);
+    color: var(--aurel-cream);
+    font-family: var(--font-sans);
+    font-size: var(--aurel-text-base);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-stretch: 75%;
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  ::selection {
+    background: var(--aurel-persimmon);
+    color: var(--aurel-stage);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--aurel-persimmon);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
